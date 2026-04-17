@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Phishing URL Detector</title>
+    <style>
+        :root {
+            --bg-start: #f3f7ff;
+            --bg-end: #dff1ea;
+            --panel: rgba(255, 255, 255, 0.88);
+            --text: #12263a;
+            --muted: #5c728a;
+            --accent: #0f766e;
+            --accent-dark: #115e59;
+            --safe: #15803d;
+            --suspicious: #ca8a04;
+            --phishing: #b91c1c;
+            --border: rgba(18, 38, 58, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .container {
+            width: min(920px, 100%);
+            background: var(--panel);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(18, 38, 58, 0.12);
+            overflow: hidden;
+        }
+
+        .hero {
+            padding: 32px 32px 16px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2rem, 4vw, 3rem);
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .content {
+            padding: 0 32px 32px;
+            display: grid;
+            gap: 20px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 16px 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            outline: none;
+            background: #ffffff;
+        }
+
+        input[type="text"]:focus {
+            border-color: rgba(15, 118, 110, 0.45);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 16px 22px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .error {
+            padding: 14px 16px;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #be123c;
+            border-radius: 14px;
+        }
+
+        .result-card,
+        .feature-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .reason-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .attack-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 999px;
+            color: white;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .green {
+            background: var(--safe);
+        }
+
+        .yellow {
+            background: var(--suspicious);
+        }
+
+        .red {
+            background: var(--phishing);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .reason-list {
+            margin: 12px 0 0;
+            padding-left: 22px;
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .attack-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .progress-track {
+            margin-top: 14px;
+            width: 100%;
+            height: 14px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #f59e0b, #dc2626);
+        }
+
+        .fooled-row {
+            background: #fff7ed;
+        }
+
+        .status-pill {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .status-yes {
+            background: var(--phishing);
+        }
+
+        .status-no {
+            background: var(--safe);
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        @media (max-width: 700px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            .hero,
+            .content {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>AI Phishing URL Detector</h1>
+            <p class="subtitle">
+                Enter a URL to extract phishing-related features and let the machine learning model estimate its risk level.
+            </p>
+        </div>
+
+        <div class="content">
+            <form method="POST">
+                <input
+                    type="text"
+                    name="url"
+                    placeholder="Example: https://www.google.com"
+                    value="{{ url_value }}"
+                >
+                <button type="submit">Analyze URL</button>
+            </form>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            {% if result %}
+                <div class="result-card">
+                    <h2>Analysis Result</h2>
+                    <p><strong>URL:</strong> {{ result.url }}</p>
+                    <span class="badge {{ result.color }}">{{ result.label }}</span>
+
+                    <div class="stats">
+                        <div class="stat-box">
+                            <span class="stat-label">Phishing Confidence</span>
+                            <span class="stat-value">{{ result.confidence }}%</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Legitimate Probability</span>
+                            <span class="stat-value">{{ result.legitimate_probability }}%</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Phishing Probability</span>
+                            <span class="stat-value">{{ result.phishing_probability }}%</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Training Accuracy</span>
+                            <span class="stat-value">{{ result.training_accuracy }}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reason-card">
+                    <h2>Why This Result Was Given</h2>
+                    <ul class="reason-list">
+                        {% for reason in result.reasons %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h2>Extracted Features</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for feature_name, feature_value in result.features.items() %}
+                                <tr>
+                                    <td>{{ feature_name.replace("_", " ").title() }}</td>
+                                    <td>{{ feature_value }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if adversarial_result %}
+                    <div class="attack-card">
+                        <h2>Adversarial Robustness Test</h2>
+                        <p>
+                            The system created modified versions of the same URL to check whether simple changes can reduce the predicted risk.
+                        </p>
+
+                        <div class="attack-summary">
+                            <div class="stat-box">
+                                <span class="stat-label">Attack Success Rate</span>
+                                <span class="stat-value">{{ adversarial_result.attack_success_rate }}%</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">Fooled Variants</span>
+                                <span class="stat-value">{{ adversarial_result.fooled_count }}/{{ adversarial_result.variant_count }}</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: {{ adversarial_result.attack_success_rate }}%;"></div>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Modified URL</th>
+                                    <th>Prediction</th>
+                                    <th>Confidence</th>
+                                    <th>Fooled Model?</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for variant in adversarial_result.variants %}
+                                    <tr class="{% if variant.fooled %}fooled-row{% endif %}">
+                                        <td>{{ variant.url }}</td>
+                                        <td>
+                                            <span class="badge {{ variant.color }}">{{ variant.label }}</span>
+                                        </td>
+                                        <td>{{ variant.confidence }}%</td>
+                                        <td>
+                                            <span class="status-pill {% if variant.fooled %}status-yes{% else %}status-no{% endif %}">
+                                                {% if variant.fooled %}Yes{% else %}No{% endif %}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
