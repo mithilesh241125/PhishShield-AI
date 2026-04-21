@@ -37,7 +37,14 @@ URL → Feature Extraction → ML Model → Prediction → Adversarial Testing
 
 📊 Dashboard Preview
 
-(Add screenshots here)
+<img width="1908" height="1069" alt="image" src="https://github.com/user-attachments/assets/919dc139-b2c3-4d11-8ed9-c13ed718cbec" />
+<img width="1919" height="1018" alt="image" src="https://github.com/user-attachments/assets/09710b13-66d5-4d95-8004-456d5073b6b5" />
+<img width="1919" height="818" alt="image" src="https://github.com/user-attachments/assets/a169e9ec-5466-4009-9d4a-1104adb0599d" />
+<img width="1919" height="1023" alt="image" src="https://github.com/user-attachments/assets/48594d69-989d-4049-aa5a-fd43af46e1f9" />
+
+
+
+
 
 - URL input interface
 - Prediction result
